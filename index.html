@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER ARCANUM DUEL — Hyper Parkour Magic &amp; Destruction FPS</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- アニメ調スピードライン＆クラッシュ閃光オーバーレイCanvas -->
+  <canvas id="speedlines-canvas"></canvas>
+
+  <!-- 画面フラッシュ演出 -->
+  <div id="damage-vignette"></div>
+  <div id="poison-vignette"></div>
+  <div id="wind-vignette"></div>
+  <div id="ice-stealth-vignette"></div>
+  <div id="lightning-vignette"></div>
+  <div id="paralyze-vignette"></div>
+  <div id="dark-vignette"></div>
+  <div id="fire-vignette"></div>
+  <div id="beast-vignette"></div>
+  <div id="parry-flash"></div>
+  <div id="clash-flash"></div>
+
+  <!-- 提案B：軽量FPSカウンター（ポーズ画面からON/OFF切替・デフォルトOFF） -->
+  <div id="fps-counter" class="hidden">60 FPS</div>
+
+  <!-- GM専用 4分割マルチ観戦オーバーレイ（タイマー表示・氷STEALTHバッジ統合） -->
+  <div id="gm-quad-hud" class="hidden">
+    <div id="gm-quad-grid">
+      <div class="gm-pane" data-slot="0">
+        <div class="gm-pane-placeholder hidden">
+          <div class="gm-ph-badge">SLOT 1</div>
+          <div class="gm-ph-title">待機中</div>
+          <div class="gm-ph-sub">NO PLAYER ASSIGNED</div>
+        </div>
+        <div class="gm-pane-overlay">
+          <div class="gm-pane-top">
+            <span class="gm-slot-tag">P1</span>
+            <span class="gm-pane-name">PLAYER 1</span>
+            <span class="gm-pane-stealth hidden">STEALTH</span>
+            <span class="gm-pane-elem">蒼穹</span>
+            <span class="gm-pane-pips"></span>
+          </div>
+          <div class="gm-pane-hp-row">
+            <div class="gm-pane-hp-track">
+              <div class="gm-pane-hp-fill"></div>
+            </div>
+            <span class="gm-pane-hp-val">100</span>
+          </div>
+        </div>
+        <div class="gm-pane-focus-hint">クリック / [1] 拡大</div>
+      </div>
+
+      <div class="gm-pane" data-slot="1">
+        <div class="gm-pane-placeholder hidden">
+          <div class="gm-ph-badge">SLOT 2</div>
+          <div class="gm-ph-title">待機中</div>
+          <div class="gm-ph-sub">NO PLAYER ASSIGNED</div>
+        </div>
+        <div class="gm-pane-overlay">
+          <div class="gm-pane-top">
+            <span class="gm-slot-tag">P2</span>
+            <span class="gm-pane-name">PLAYER 2</span>
+            <span class="gm-pane-stealth hidden">STEALTH</span>
+            <span class="gm-pane-elem">蒼穹</span>
+            <span class="gm-pane-pips"></span>
+          </div>
+          <div class="gm-pane-hp-row">
+            <div class="gm-pane-hp-track">
+              <div class="gm-pane-hp-fill"></div>
+            </div>
+            <span class="gm-pane-hp-val">100</span>
+          </div>
+        </div>
+        <div class="gm-pane-focus-hint">クリック / [2] 拡大</div>
+      </div>
+
+      <div class="gm-pane" data-slot="2">
+        <div class="gm-pane-placeholder hidden">
+          <div class="gm-ph-badge">SLOT 3</div>
+          <div class="gm-ph-title">待機中</div>
+          <div class="gm-ph-sub">NO PLAYER ASSIGNED</div>
+        </div>
+        <div class="gm-pane-overlay">
+          <div class="gm-pane-top">
+            <span class="gm-slot-tag">P3</span>
+            <span class="gm-pane-name">PLAYER 3</span>
+            <span class="gm-pane-stealth hidden">STEALTH</span>
+            <span class="gm-pane-elem">蒼穹</span>
+            <span class="gm-pane-pips"></span>
+          </div>
+          <div class="gm-pane-hp-row">
+            <div class="gm-pane-hp-track">
+              <div class="gm-pane-hp-fill"></div>
+            </div>
+            <span class="gm-pane-hp-val">100</span>
+          </div>
+        </div>
+        <div class="gm-pane-focus-hint">クリック / [3] 拡大</div>
+      </div>
+
+      <div class="gm-pane" data-slot="3">
+        <div class="gm-pane-placeholder hidden">
+          <div class="gm-ph-badge">SLOT 4</div>
+          <div class="gm-ph-title">待機中</div>
+          <div class="gm-ph-sub">NO PLAYER ASSIGNED</div>
+        </div>
+        <div class="gm-pane-overlay">
+          <div class="gm-pane-top">
+            <span class="gm-slot-tag">P4</span>
+            <span class="gm-pane-name">PLAYER 4</span>
+            <span class="gm-pane-stealth hidden">STEALTH</span>
+            <span class="gm-pane-elem">蒼穹</span>
+            <span class="gm-pane-pips"></span>
+          </div>
+          <div class="gm-pane-hp-row">
+            <div class="gm-pane-hp-track">
+              <div class="gm-pane-hp-fill"></div>
+            </div>
+            <span class="gm-pane-hp-val">100</span>
+          </div>
+        </div>
+        <div class="gm-pane-focus-hint">クリック / [4] 拡大</div>
+      </div>
+    </div>
+
+    <!-- GM観戦コントロールバー（ラウンド＆残りタイマー統合） -->
+    <div id="gm-toolbar">
+      <span class="gm-role-pill">★ GM SPECTATOR</span>
+      <span class="gm-match-clock"><span id="gm-round-label">ONLINE R1</span> &nbsp;<strong id="gm-timer-value">200</strong>s</span>
+      <button id="gm-view-mode-btn" class="gm-tool-btn" type="button">視点: 肩越し追従 [V]</button>
+      <button id="gm-grid-reset-btn" class="gm-tool-btn" type="button">4分割一覧 [0]</button>
+      <span class="gm-tool-help">[1-4] 拡大切替 / [V] 視点 / [ESC] メニュー</span>
+    </div>
+  </div>
+
+  <!-- ゲーム中HUD -->
+  <div id="hud">
+    <!-- 上部：対戦バー -->
+    <div id="duel-header">
+      <div class="fighter-hud player-side">
+        <div class="fighter-meta">
+          <span class="fighter-name" id="hud-player-name">YOU</span>
+          <div class="round-pips" id="player-rounds">
+            <span class="pip"></span>
+            <span class="pip"></span>
+          </div>
+        </div>
+        <div class="bar-frame hp-frame">
+          <div id="player-hp-bar" class="bar-fill player-hp"></div>
+        </div>
+        <div class="bar-frame stance-frame">
+          <div id="player-energy-bar" class="bar-fill player-energy"></div>
+        </div>
+      </div>
+
+      <div id="center-clock">
+        <div id="round-label">ROUND 1</div>
+        <div id="timer-value">200</div>
+      </div>
+
+      <div class="fighter-hud rival-side">
+        <div class="fighter-meta">
+          <div class="round-pips" id="rival-rounds">
+            <span class="pip"></span>
+            <span class="pip"></span>
+          </div>
+          <span class="fighter-name" id="rival-name-label">CRIMSON ARCHMAGE</span>
+        </div>
+        <div class="bar-frame hp-frame">
+          <div id="rival-hp-bar" class="bar-fill rival-hp"></div>
+        </div>
+        <div class="bar-frame stance-frame">
+          <div id="rival-energy-bar" class="bar-fill rival-energy"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- オンライン3〜4人戦専用：全他プレイヤー（2P〜4P）のコンパクトHP＆勝数カードバー -->
+    <div id="multi-roster-hud" class="hidden"></div>
+
+    <!-- 広大マップ用：画面内遠距離ターゲット補助枠 -->
+    <div id="target-bracket" class="hidden">
+      <div class="tb-corner tb-tl"></div>
+      <div class="tb-corner tb-tr"></div>
+      <div class="tb-corner tb-bl"></div>
+      <div class="tb-corner tb-br"></div>
+      <div id="tb-dist">35m</div>
+      <div id="tb-state"></div>
+    </div>
+
+    <!-- 中央照準・円形チャージリング・エアダッシュ3スタック表示 -->
+    <div id="crosshair">
+      <svg id="charge-ring-svg" viewBox="0 0 64 64">
+        <circle class="charge-ring-bg" cx="32" cy="32" r="24" />
+        <circle id="charge-ring-fill" class="charge-ring-fill" cx="32" cy="32" r="24" />
+      </svg>
+      <div class="ch-line ch-top"></div>
+      <div class="ch-line ch-bottom"></div>
+      <div class="ch-line ch-left"></div>
+      <div class="ch-line ch-right"></div>
+      <div class="ch-dot"></div>
+      <div id="triple-guide">
+        <span class="tg-dot tg-left"></span>
+        <span class="tg-dot tg-center"></span>
+        <span class="tg-dot tg-right"></span>
+      </div>
+      <div id="guard-arc"></div>
+      <div id="airdash-pips">
+        <span class="dash-pip ready"></span>
+        <span class="dash-pip ready"></span>
+        <span class="dash-pip ready"></span>
+      </div>
+      <div id="djump-indicator" class="ready" title="DOUBLE JUMP">
+        <div class="dj-chevron"></div>
+        <div class="dj-chevron"></div>
+      </div>
+      <div id="hover-meter">
+        <div id="hover-meter-fill"></div>
+      </div>
+      <!-- 野獣属性専用（提案B）：ビーストモード残り変身時間ゲージ＆E巨熊チャージ表示 -->
+      <div id="beast-ult-meter" class="hidden">
+        <div id="beast-ult-label">BEAST MODE</div>
+        <div id="beast-ult-track"><div id="beast-ult-fill"></div></div>
+      </div>
+      <!-- 雷属性専用：独立RMBガードゲージ（最大3.0s・解除0.5s後回復・雷装備時のみ表示） -->
+      <div id="lightning-guard-meter" class="hidden">
+        <div id="lightning-guard-fill"></div>
+      </div>
+      <!-- 闇属性専用（提案A＋数字表記）：ピストル9発残弾ピップ＆数値＆リロードバー -->
+      <div id="dark-ammo-hud" class="hidden">
+        <div id="dark-ammo-pips">
+          <span class="dark-ammo-pip"></span><span class="dark-ammo-pip"></span><span class="dark-ammo-pip"></span>
+          <span class="dark-ammo-pip"></span><span class="dark-ammo-pip"></span><span class="dark-ammo-pip"></span>
+          <span class="dark-ammo-pip"></span><span class="dark-ammo-pip"></span><span class="dark-ammo-pip"></span>
+        </div>
+        <div id="dark-reload-bar" class="hidden">
+          <div id="dark-reload-fill"></div>
+        </div>
+        <div id="dark-ammo-text">9 / 9</div>
+      </div>
+    </div>
+    <div id="hit-marker"></div>
+
+    <!-- 360度ターゲット方向インジケーター（画面外時） -->
+    <div id="offscreen-indicator" class="hidden">
+      <div class="indicator-arrow"></div>
+      <span id="indicator-dist">12m</span>
+    </div>
+
+    <!-- 中央下部：移動スピード・パルクール状態表示 -->
+    <div id="movement-telemetry">
+      <div id="parkour-state-badge">GROUND</div>
+      <div id="speed-readout">0.0 <span>m/s</span></div>
+    </div>
+
+    <!-- 下部：魔法スキルバー（装備属性に応じて自動切替） -->
+    <div id="skill-bar">
+      <div class="skill-slot" id="slot-bolt">
+        <div class="skill-key">LMB</div>
+        <div class="skill-name" id="name-bolt">魔力連射</div>
+        <div class="skill-cd-overlay" id="cd-bolt"></div>
+      </div>
+      <div class="skill-slot" id="slot-beam">
+        <div class="skill-key">RMB</div>
+        <div class="skill-name" id="name-beam">貫通砲</div>
+        <div class="skill-cd-overlay" id="cd-beam"></div>
+      </div>
+      <div class="skill-slot" id="slot-homing">
+        <div class="skill-key">E</div>
+        <div class="skill-name" id="name-homing">追尾弾幕</div>
+        <div class="skill-cd-overlay" id="cd-homing"></div>
+      </div>
+      <div class="skill-slot" id="slot-barrier">
+        <div class="skill-key">Q</div>
+        <div class="skill-name" id="name-barrier">防御障壁</div>
+        <div class="skill-cd-overlay" id="cd-barrier"></div>
+      </div>
+      <div class="skill-slot" id="slot-dash">
+        <div class="skill-key">SHIFT</div>
+        <div class="skill-name" id="dash-count-label">3D跳躍 ×3</div>
+        <div class="skill-cd-overlay" id="cd-dash"></div>
+      </div>
+      <div class="skill-slot" id="slot-slide">
+        <div class="skill-key">C</div>
+        <div class="skill-name">スライド</div>
+        <div class="skill-cd-overlay"></div>
+      </div>
+    </div>
+
+    <!-- 提案A：オンライン死亡時の観戦モード・対象ステータスバー -->
+    <div id="spectator-bar" class="hidden">
+      <div class="spec-head">
+        <span class="spec-badge">SPECTATING</span>
+        <span id="spec-target-name" class="spec-name">PLAYER</span>
+        <span id="spec-target-element" class="spec-elem">蒼穹</span>
+      </div>
+      <div class="spec-hp-row">
+        <div class="spec-hp-track">
+          <div id="spec-target-hp-fill" class="spec-hp-fill"></div>
+        </div>
+        <span id="spec-target-hp-text" class="spec-hp-val">100 / 100</span>
+      </div>
+      <div class="spec-controls">
+        <span>左クリック / D</span> 次の視点 &nbsp;|&nbsp; <span>右クリック / A</span> 前の視点 &nbsp;|&nbsp; <span>ESC</span> メニュー
+      </div>
+    </div>
+
+    <!-- 中央アナウンス -->
+    <div id="center-banner"></div>
+    <div id="combat-callout"></div>
+
+    <!-- 右下ミニ操作ガイド -->
+    <div id="mini-help">
+      <span>谷底の雲海</span> 上昇気流復帰(-5HP) &nbsp;|&nbsp; <span>SPACE×2</span> 二段ジャンプ＆壁キック &nbsp;|&nbsp; <span>空中+RMB</span> 滞空チャージ→飛翔穿孔砲 &nbsp;|&nbsp; <span>SHIFT</span> 4mエアダッシュ(3回) &nbsp;|&nbsp; <span>Q</span> 防御障壁(0.75s固定/攻撃解除/CD7s) &nbsp;|&nbsp; <span>ESC</span> 一時停止
+    </div>
+  </div>
+
+  <!-- タイトル・名前入力・モード選択画面 -->
+  <div id="title-screen" class="overlay-screen">
+    <div class="title-card">
+      <div class="title-eyebrow">HYPER PARKOUR MAGIC &amp; CARVABLE DESTRUCTION (2–4P + 2 GM)</div>
+      <h1 class="title-main">AETHER ARCANUM DUEL</h1>
+      <p class="title-desc">霧深き渓谷の断崖と苔むした古代神殿。魔導士たちが穿孔レーザーと高速機動で激突する、全構造物穴開け破壊・魔法アクション。</p>
+
+      <!-- ロビー入室前のプレイヤー名設定 -->
+      <div class="name-setup-bar">
+        <label for="player-name-input" class="setup-label">PLAYER NAME (頭上ネームプレート表示)</label>
+        <div class="name-input-row">
+          <input
+            id="player-name-input"
+            type="text"
+            maxlength="14"
+            placeholder="名前を入力 (例: AETHER)"
+            autocomplete="off"
+          />
+          <span id="firebase-status-badge" class="status-badge">FIREBASE: CHECKING</span>
+        </div>
+      </div>
+
+      <div class="setup-grid">
+        <div class="setup-block">
+          <label class="setup-label">STAGE SELECT</label>
+          <div id="stage-selector" class="pill-group"></div>
+        </div>
+        <div class="setup-block">
+          <label class="setup-label">SOLO / RIVAL AI LEVEL</label>
+          <div id="difficulty-selector" class="pill-group">
+            <button class="pill-btn" data-diff="training">TRAINING</button>
+            <button class="pill-btn" data-diff="normal">NORMAL</button>
+            <button class="pill-btn active" data-diff="rival">RIVAL</button>
+            <button class="pill-btn" data-diff="master">MASTER</button>
+          </div>
+        </div>
+        <div class="setup-block">
+          <label class="setup-label">YOUR ELEMENT (自機属性)</label>
+          <div id="player-element-selector" class="pill-group"></div>
+        </div>
+        <div class="setup-block">
+          <label class="setup-label">RIVAL AI ELEMENT (敵AI属性)</label>
+          <div id="rival-element-selector" class="pill-group"></div>
+        </div>
+        <div class="setup-block quality-setup-block">
+          <label class="setup-label">GRAPHICS QUALITY (画質・軽量化)</label>
+          <div id="title-quality-selector" class="pill-group">
+            <button class="pill-btn active" data-quality="high">高 (HIGH)</button>
+            <button class="pill-btn" data-quality="medium">中 (MED)</button>
+            <button class="pill-btn" data-quality="low">低 (LOW)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <div><strong>WASD / SPACE</strong> 高速移動・二段ジャンプ・壁走り・高層壁キック</div>
+        <div><strong>SHIFT (3回)</strong> 360度エアダッシュ（4.0m高キレ・無敵なし）</div>
+        <div><strong>左クリック</strong> 蒼穹：炎弾 ／ 岩：岩 ／ 森：矢 ／ 風：疾風 ／ 氷：氷刀 ／ 雷：雷槍投擲＆回収</div>
+        <div><strong>右クリック</strong> 蒼穹：穿孔砲 ／ 岩：岩拳 ／ 森：強弓 ／ 風：風刃 ／ 氷：クナイ ／ 雷：雷槍ガード</div>
+        <div><strong>E キー</strong> 蒼穹：追尾弾 ／ 岩：地割れ ／ 森：毒矢 ／ 風：竜巻 ／ 氷：フック ／ 雷：雷雲落雷</div>
+        <div><strong>Q キー</strong> 蒼穹：障壁 ／ 岩：岩壁 ／ 森：三連 ／ 風：神速 ／ 氷：ドロン ／ 雷：無限連投バフ</div>
+      </div>
+
+      <div class="btn-row">
+        <button id="open-lobby-btn" class="secondary-btn">オンラインロビーへ (対戦4人＋GM2人)</button>
+        <button id="start-duel-btn" class="primary-btn">ソロ決闘を開始する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- オンラインロビー画面（2〜4人・1v1/個人戦/2v2・ホスト自動引き継ぎ対応） -->
+  <div id="lobby-screen" class="overlay-screen hidden">
+    <div class="title-card lobby-card">
+      <div class="lobby-top">
+        <div>
+          <div class="title-eyebrow">MULTIPLAYER LOBBY (4 PLAYERS + 2 GM)</div>
+          <h2 class="lobby-title">戦場ロビー</h2>
+        </div>
+        <div class="lobby-code-box">
+          <span class="code-label">ROOM CODE</span>
+          <strong id="lobby-room-code">------</strong>
+        </div>
+      </div>
+
+      <div id="lobby-notice" class="lobby-notice hidden"></div>
+
+      <!-- ルーム未参加時：作成 / コード参加 / ルーム一覧 -->
+      <div id="lobby-join-panel" class="lobby-join-grid">
+        <div class="setup-block">
+          <label class="setup-label">NEW ROOM</label>
+          <p class="lobby-subtext">対戦最大4人＋GM観戦最大2人（計6人）のルームを作成します（ホスト自動引き継ぎ対応）。</p>
+          <button id="create-room-btn" class="primary-btn full-btn">ルームを作成する</button>
+        </div>
+        <div class="setup-block">
+          <label class="setup-label" for="join-code-input">JOIN BY CODE</label>
+          <div class="join-input-row">
+            <input
+              id="join-code-input"
+              type="text"
+              maxlength="8"
+              placeholder="6桁コード"
+              autocomplete="off"
+            />
+            <button id="join-room-btn" class="secondary-btn">参加</button>
+          </div>
+          <div id="open-room-list" class="room-list"></div>
+        </div>
+      </div>
+
+      <!-- ルーム参加中：メンバー・ルール・ステージ選択（未実装の技選択欄を撤去し簡潔化） -->
+      <div id="lobby-room-panel" class="lobby-room-grid hidden">
+        <div class="lobby-col">
+          <div class="setup-block">
+            <label class="setup-label">COMBAT PLAYERS (<span id="lobby-combat-count">0/4</span>) &amp; GM (<span id="lobby-gm-count">0/2</span>)</label>
+            <ul id="lobby-player-list" class="player-roster"></ul>
+          </div>
+
+          <div class="setup-block">
+            <label class="setup-label">YOUR ROLE (参加役割の選択)</label>
+            <div id="lobby-role-selector" class="pill-group">
+              <button class="pill-btn active" data-role="player">対戦プレイヤー (最大4人)</button>
+              <button class="pill-btn" data-role="gm">GM 4分割観戦 (最大2人)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lobby-col">
+          <div class="setup-block">
+            <label class="setup-label">BATTLE MODE &amp; CAPACITY</label>
+            <div id="lobby-mode-selector" class="pill-group">
+              <button class="pill-btn active" data-mode="1v1">2人 1v1</button>
+              <button class="pill-btn" data-mode="ffa">2〜4人 個人戦</button>
+              <button class="pill-btn" data-mode="2v2">4人 2v2チーム</button>
+            </div>
+            <div id="lobby-cap-selector" class="pill-group cap-row">
+              <button class="pill-btn" data-cap="2">対戦2人</button>
+              <button class="pill-btn" data-cap="3">対戦3人</button>
+              <button class="pill-btn active" data-cap="4">対戦4人</button>
+            </div>
+          </div>
+
+          <div class="setup-block">
+            <label class="setup-label">STAGE (HOST)</label>
+            <div id="lobby-stage-selector" class="pill-group"></div>
+          </div>
+
+          <div class="setup-block" id="lobby-element-block">
+            <label class="setup-label">YOUR ELEMENT (属性選択)</label>
+            <div id="lobby-element-selector" class="pill-group"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="lobby-back-btn" class="secondary-btn">タイトルへ戻る</button>
+        <button id="lobby-ready-btn" class="secondary-btn hidden">READY</button>
+        <button id="lobby-start-btn" class="primary-btn hidden">対戦を開始する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ポーズ画面 -->
+  <div id="pause-screen" class="overlay-screen hidden">
+    <div class="title-card compact">
+      <h2 class="pause-title">PAUSED</h2>
+      <div class="sens-row">
+        <label for="sens-slider">マウス感度: <span id="sens-val">1.0</span></label>
+        <input id="sens-slider" type="range" min="0.3" max="2.5" step="0.1" value="1.0" />
+      </div>
+      <div class="pause-setting-block">
+        <label class="setup-label">GRAPHICS QUALITY (画質・即座に反映)</label>
+        <div id="pause-quality-selector" class="pill-group">
+          <button class="pill-btn active" data-quality="high">高 (HIGH)</button>
+          <button class="pill-btn" data-quality="medium">中 (MED)</button>
+          <button class="pill-btn" data-quality="low">低 (LOW)</button>
+        </div>
+      </div>
+      <label class="fps-toggle-row" for="fps-toggle-checkbox">
+        <input id="fps-toggle-checkbox" type="checkbox" />
+        <span>FPSカウンターを表示（右上）</span>
+      </label>
+      <div class="btn-row">
+        <button id="resume-btn" class="primary-btn">再開する</button>
+        <button id="quit-to-title-btn" class="secondary-btn">タイトルへ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 試合結果画面 -->
+  <div id="result-screen" class="overlay-screen hidden">
+    <div class="title-card compact">
+      <div id="result-eyebrow" class="title-eyebrow">DUEL COMPLETE</div>
+      <h2 id="result-title" class="result-title">VICTORY</h2>
+      <p id="result-summary" class="result-summary"></p>
+      <div class="btn-row">
+        <button id="rematch-btn" class="primary-btn">再戦する</button>
+        <button id="result-title-btn" class="secondary-btn">ステージ選択へ</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

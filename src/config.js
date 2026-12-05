@@ -1,0 +1,608 @@
+// 霧峡の古代聖域（v32：雷属性ブラッシュアップ—通常ロング雷槍＆Qショート連投モーション・ガード魔法陣撤去・近距離回収誤投げ防止・動的ジグザグ雷エフェクト＆超派手高破壊E落雷）
+export const CONFIG = {
+  // マッチ進行
+  ROUNDS_TO_WIN: 2,
+  ROUND_TIME_SEC: 200,
+  ROUND_TIME_WARN_SEC: 30,             // 残り30秒から終盤警告表示
+
+  // マルチプレイ・ロビー・ネームプレート設定（対戦最大4人 + GM観戦最大2人 = 計6人）
+  MIN_PLAYERS: 2,
+  MAX_COMBAT_PLAYERS: 4,
+  MAX_GM_SPECTATORS: 2,
+  MAX_PLAYERS: 6,
+  NAMEPLATE_HEIGHT_OFFSET: 0.42,
+  NAMEPLATE_MAX_DIST: 85.0,
+
+  // ファイター体格
+  FIGHTER_RADIUS: 0.5,
+  STAND_HEIGHT: 1.78,
+  SLIDE_HEIGHT: 0.96,
+  EYE_OFFSET_STAND: 1.58,
+  EYE_OFFSET_SLIDE: 0.78,
+  STEP_UP_HEIGHT: 0.58,
+
+  // 移動・ジャンプ物理
+  GRAVITY_UP: 28.0,
+  GRAVITY_DOWN: 39.0,
+  GROUND_SPEED: 14.0,
+  GROUND_ACCEL: 94.0,
+  GROUND_FRICTION: 11.5,
+  AIR_ACCEL: 24.5,
+  MAX_NORMAL_AIR_SPEED: 13.6,
+  AIR_DRAG: 0.35,
+  JUMP_FORCE: 12.2,
+  DOUBLE_JUMP_FORCE: 12.8,
+
+  // 走行時の軽いカメラ揺れ（ヘッドボブ）
+  RUN_BOB_FREQ: 9.2,
+  RUN_BOB_AMP_Y: 0.055,
+  RUN_BOB_AMP_X: 0.032,
+  RUN_BOB_AMP_ROLL: 0.011,
+
+  // 壁走り＆壁キック（3.0秒制限・クールタイム無し・他壁飛び移りで即リセット）
+  WALL_DETECT_MARGIN: 0.68,
+  WALL_INTERACT_MAX_TIME: 3.0,
+  WALL_RUN_MIN_SPEED: 5.0,
+  WALL_RUN_SPEED: 20.5,
+  WALL_RUN_GRAVITY: 2.7,
+  WALL_RUN_CAMERA_TILT: 0.23,
+  WALL_KICK_UP: 16.5,
+  WALL_KICK_SAME_WALL_UP_DECAY: 0.45,
+  WALL_KICK_SAME_WALL_MIN_UP: 4.5,
+  WALL_KICK_NORMAL_PUSH: 17.5,
+  WALL_KICK_FORWARD_BOOST: 12.0,
+
+  // スライディング
+  SLIDE_BOOST_SPEED: 22.5,
+  SLIDE_FRICTION: 2.2,
+  SLIDE_MIN_SPEED: 5.2,
+  SLIDE_JUMP_BOOST: 1.14,
+
+  // 360度エアダッシュ（3スタック制：キレを保った約4.0mステップ・無敵時間なし）
+  AIR_DASH_MAX_CHARGES: 3,
+  AIR_DASH_RECHARGE_SEC: 1.35,
+  AIR_DASH_SPEED: 33.5,
+  AIR_DASH_DURATION: 0.12,
+  AIR_DASH_END_DAMP: 0.45,
+  AIR_DASH_COOLDOWN: 0.21,
+
+  // 空中ホバリング（右クリック滞空詠唱：最大2.0秒）
+  HOVER_GRAVITY: 1.55,
+  HOVER_MAX_FALL_SPEED: -0.85,
+  HOVER_MAX_TIME: 2.0,
+
+  // 渓谷の雲海・上昇気流復帰ギミック
+  UPDRAFT_TRIGGER_Y: -14.5,
+  UPDRAFT_LAUNCH_VY: 40.0,
+  UPDRAFT_DAMAGE: 5,
+  UPDRAFT_COOLDOWN: 1.1,
+
+  // カメラFOV演出
+  BASE_FOV: 80,
+  MAX_SPEED_FOV: 100,
+  SPEEDLINE_THRESHOLD: 16.5,
+
+  // ステータス
+  MAX_HP: 100,
+  MAX_ENERGY: 100,
+  ENERGY_REGEN: 18.5,
+
+  // =========================================================================
+  // 属性1：蒼穹（AETHER）
+  // =========================================================================
+  BOLT_INTERVAL: 0.17,
+  BOLT_COST: 4,
+  BOLT_SPEED: 78.0,
+  BOLT_DAMAGE: 7,
+  BOLT_WALL_DAMAGE: 36,
+  BOLT_HIT_RADIUS: 1.58,
+  BOLT_HOMING_TURN_RATE: 1.85,
+  BOLT_HOMING_CONE_COS: 0.915,
+  BOLT_HOMING_MAX_DIST: 76.0,
+
+  BEAM_CHARGE_TIME: 0.9,
+  BEAM_MIN_CHARGE: 0.3,
+  BEAM_COST: 25,
+  BEAM_COOLDOWN: 0.55,
+  BEAM_SPEED: 140.0,
+  BEAM_TAIL_MAX_LEN: 26.0,
+  BEAM_MIN_DAMAGE: 14,
+  BEAM_MAX_DAMAGE: 36,
+  BEAM_WALL_DAMAGE: 185,
+  BEAM_MAX_PIERCE_BLOCKS: 5,
+  BEAM_RANGE: 175.0,
+  BEAM_CLASH_RADIUS: 3.0,
+  BEAM_CARVE_MIN_RADIUS: 1.85,
+  BEAM_CARVE_MAX_RADIUS: 3.15,
+
+  HOMING_COUNT: 5,
+  HOMING_COST: 24,
+  HOMING_COOLDOWN: 9.0,
+  HOMING_SPEED: 35.0,
+  HOMING_TURN_RATE: 5.3,
+  HOMING_DAMAGE: 8,
+  HOMING_WALL_DAMAGE: 52,
+
+  BARRIER_HOLD_MAX: 0.75,
+  BARRIER_COOLDOWN: 7.0,
+  BARRIER_GUARD_DAMAGE_MULT: 0.25,
+
+  // =========================================================================
+  // 属性2：岩（EARTH）— 高火力・高ノックバックだが当てにくいパワー型
+  // =========================================================================
+  // LMB：重力付き巨大岩投擲
+  EARTH_BOULDER_INTERVAL: 0.62,
+  EARTH_BOULDER_COST: 10,
+  EARTH_BOULDER_SPEED: 38.0,
+  EARTH_BOULDER_GRAVITY: 24.0,
+  EARTH_BOULDER_RADIUS: 1.45,
+  EARTH_BOULDER_DAMAGE: 20,
+  EARTH_BOULDER_WALL_DAMAGE: 85,
+  EARTH_BOULDER_KNOCKBACK: 13.5,
+
+  // RMB：長押しチャージ式・岩グローブ飛びつき殴打
+  EARTH_RUSH_CHARGE_TIME: 0.95,
+  EARTH_RUSH_MIN_CHARGE: 0.25,
+  EARTH_RUSH_COST: 24,
+  EARTH_RUSH_COOLDOWN: 4.0,
+  EARTH_RUSH_SPEED: 54.0,
+  EARTH_RUSH_MIN_DIST: 12.0,
+  EARTH_RUSH_MAX_DIST: 28.0,
+  EARTH_RUSH_MIN_DAMAGE: 18,
+  EARTH_RUSH_MAX_DAMAGE: 42,
+  EARTH_RUSH_WALL_DAMAGE: 220,
+  EARTH_RUSH_LOCK_COS: 0.8,
+  EARTH_RUSH_LOCK_RANGE: 32.0,
+  EARTH_RUSH_ENDLAG: 0.16,
+
+  // Q：岩壁隆起（地上専用・空中時はキャンセル不可急降下／通常3発・チャージ1発で破壊）
+  EARTH_WALL_COST: 20,
+  EARTH_WALL_COOLDOWN: 6.5,
+  EARTH_WALL_DAMAGE: 22,
+  EARTH_WALL_DURATION: 12.0,
+  EARTH_WALL_MAX_PER_OWNER: 2,
+  EARTH_WALL_NORMAL_HITS: 3,
+  EARTH_WALL_FORWARD_DIST: 4.0,
+  EARTH_WALL_HEIGHT: 4.4,
+  EARTH_WALL_RISE_TIME: 0.16,
+
+  // E：地割れ岩棘（地上専用・空中時はキャンセル不可急降下／攻撃専用・即消滅）
+  EARTH_QUAKE_COST: 24,
+  EARTH_QUAKE_COOLDOWN: 5.0,
+  EARTH_QUAKE_DAMAGE: 30,
+  EARTH_QUAKE_RANGE: 24.0,
+  EARTH_QUAKE_SPEED: 40.0,
+  EARTH_QUAKE_SPIKE_LIFE: 0.65,
+  EARTH_QUAKE_STEP_MAX: 2.5,
+
+  // Q / E 共通の空中急降下速度（キャンセル不可）
+  EARTH_SLAM_SPEED: 48.0,
+
+
+  // =========================================================================
+  // 属性3：森（FOREST）— 弓で戦う中遠距離スナイパー型（高火力だがホーミングなし＆細判定）
+  // =========================================================================
+  // LMB：速射矢（長押し連射不可・1クリック1発・連打ツール対策最小CD 0.26s）
+  FOREST_ARROW_INTERVAL: 0.26,
+  FOREST_ARROW_COST: 5,
+  FOREST_ARROW_SPEED: 92.0,
+  FOREST_ARROW_GRAVITY: 7.5,
+  FOREST_ARROW_RADIUS: 0.85,
+  FOREST_ARROW_DAMAGE: 12,
+  FOREST_ARROW_WALL_DAMAGE: 28,
+
+  // RMB：強弓狙撃（長押しチャージ・FOV -13度ズーム・フルチャージ高弾速＆高火力）
+  FOREST_SNIPE_CHARGE_TIME: 0.95,
+  FOREST_SNIPE_MIN_CHARGE: 0.25,
+  FOREST_SNIPE_COST: 22,
+  FOREST_SNIPE_COOLDOWN: 1.2,
+  FOREST_SNIPE_MIN_SPEED: 125.0,
+  FOREST_SNIPE_MAX_SPEED: 175.0,
+  FOREST_SNIPE_GRAVITY: 4.0,
+  FOREST_SNIPE_RADIUS: 0.92,
+  FOREST_SNIPE_MIN_DAMAGE: 16,
+  FOREST_SNIPE_MAX_DAMAGE: 38,
+  FOREST_SNIPE_WALL_DAMAGE: 140,
+  FOREST_SNIPE_ZOOM_FOV: 13.0,
+
+  // E：毒矢（即時発射・直撃8ダメ＋毒3ダメ×0.6s×8回＝計24［非致死HP1止め・効果時間リセット］）
+  FOREST_POISON_COST: 20,
+  FOREST_POISON_COOLDOWN: 6.5,
+  FOREST_POISON_SPEED: 92.0,
+  FOREST_POISON_GRAVITY: 7.5,
+  FOREST_POISON_RADIUS: 0.95,
+  FOREST_POISON_IMPACT_DAMAGE: 8,
+  FOREST_POISON_WALL_DAMAGE: 32,
+  FOREST_POISON_DURATION: 4.8,
+  FOREST_POISON_TICK_INTERVAL: 0.6,
+  FOREST_POISON_TICK_DAMAGE: 3,
+
+  // Q：三連強化（2.0秒間、LMB速射矢が3方向同時発射・同一対象2本目以降半減・終了後CD 6.0s）
+  FOREST_BUFF_COST: 16,
+  FOREST_BUFF_DURATION: 2.0,
+  FOREST_BUFF_COOLDOWN: 6.0,
+  FOREST_BUFF_SPREAD_RAD: 0.1135, // 約 6.5度
+  FOREST_BUFF_EXTRA_HIT_MULT: 0.5,
+
+
+  // =========================================================================
+  // 属性4：風（WIND）— 超連射・横広風刃・竜巻反射・神速バフで翻弄するスピード型（低火力・低破壊力）
+  // =========================================================================
+  // LMB：疾風弾（超高速連射・低火力・地形破壊力極低・ノックバック極小）
+  WIND_SHOT_INTERVAL: 0.11,
+  WIND_SHOT_COST: 2,
+  WIND_SHOT_SPEED: 88.0,
+  WIND_SHOT_RADIUS: 1.05,
+  WIND_SHOT_DAMAGE: 3,
+  WIND_SHOT_WALL_DAMAGE: 10,
+  WIND_SHOT_KNOCKBACK: 1.4,
+
+  // RMB：三日月風刃（長押しチャージ・横方向に弧を描くワイド風カッター・大穴穿孔なし）
+  WIND_CUTTER_CHARGE_TIME: 0.80,
+  WIND_CUTTER_MIN_CHARGE: 0.25,
+  WIND_CUTTER_COST: 18,
+  WIND_CUTTER_COOLDOWN: 2.2,
+  WIND_CUTTER_MIN_SPEED: 76.0,
+  WIND_CUTTER_MAX_SPEED: 102.0,
+  WIND_CUTTER_MIN_WIDTH: 3.2,
+  WIND_CUTTER_MAX_WIDTH: 6.4,
+  WIND_CUTTER_MIN_DAMAGE: 10,
+  WIND_CUTTER_MAX_DAMAGE: 24,
+  WIND_CUTTER_MIN_WALL_DAMAGE: 35,
+  WIND_CUTTER_MAX_WALL_DAMAGE: 60,
+
+  // E：旋風発生（前方へ進む竜巻・敵通常攻撃のみランダム方向へ弾き返し＋敵直撃10ダメ＆打ち上げ）
+  WIND_TORNADO_COST: 22,
+  WIND_TORNADO_COOLDOWN: 7.0,
+  WIND_TORNADO_SPEED: 11.0,
+  WIND_TORNADO_DURATION: 4.5,
+  WIND_TORNADO_RADIUS: 2.4,
+  WIND_TORNADO_HEIGHT: 6.5,
+  WIND_TORNADO_DAMAGE: 10,
+  WIND_TORNADO_LIFT_VY: 13.5,
+
+  // Q：神速の追い風（4.0秒間 移動1.30x / 連射＆RMBチャージ1.40x / ダッシュ回復1.35x・終了後CD 7.0s）
+  WIND_BUFF_COST: 15,
+  WIND_BUFF_DURATION: 4.0,
+  WIND_BUFF_COOLDOWN: 7.0,
+  WIND_BUFF_MOVE_MULT: 1.30,
+  WIND_BUFF_ATTACK_SPEED_MULT: 1.40,
+  WIND_BUFF_DASH_RECHARGE_MULT: 1.35,
+
+
+  // =========================================================================
+  // 属性5：氷（ICE）— 透明な氷の刀とクナイ・氷鎖フック・ドロンで戦う近接忍者型
+  // =========================================================================
+  // LMB：氷刀・三連斬（1段目居合右袈裟16 → 2段目左逆袈裟16 → 3段目大横薙ぎ22・不意打ち+6）
+  ICE_SLASH_INTERVAL: 0.32,
+  ICE_SLASH_COMBO_END_CD: 0.55,     // 3段目完走後の残心クールタイム（連打＆無限浮遊抑制）
+  ICE_SLASH_COST: 6,
+  ICE_SLASH_REACH: 5.4,             // v30：わずかにリーチ延長（4.6 → 5.4m）
+  ICE_SLASH_CONE_COS: 0.30,         // 前方約145度の斬撃扇
+  ICE_SLASH_DAMAGE_1: 16,
+  ICE_SLASH_DAMAGE_2: 16,
+  ICE_SLASH_DAMAGE_3: 22,
+  ICE_SLASH_AMBUSH_BONUS: 6,        // Qドロン状態からの初撃ボーナス（16→22）
+  ICE_SLASH_WALL_DAMAGE: 42,
+  ICE_SLASH_COMBO_WINDOW: 0.95,
+  ICE_SLASH_LUNGE_SPEED: 15.5,      // v30：通常走行を上回る鋭い踏み込み前進
+  ICE_SLASH_LUNGE_MAX_ADD: 10.5,
+  ICE_SLASH_LUNGE_DAMP_TIME: 0.14,
+  ICE_SLASH_AIR_FLOAT_TIME: 0.26,   // 空中斬撃中の低重力滞空時間
+  ICE_SLASH_AIR_FLOAT_MAX: 3,       // 1滞空につき最大3回まで浮遊（着地・壁走り・フック着弾で回復）
+  ICE_SLASH_SHEATHE_DELAY: 1.60,    // 未使用1.6秒で鞘へ自動納刀
+
+  // RMB：氷のクナイ（チャージなし・長押し連射可・v30で火力7→9へ強化）
+  ICE_KUNAI_INTERVAL: 0.22,
+  ICE_KUNAI_COST: 5,
+  ICE_KUNAI_SPEED: 98.0,
+  ICE_KUNAI_GRAVITY: 5.5,
+  ICE_KUNAI_RADIUS: 0.88,
+  ICE_KUNAI_DAMAGE: 9,
+  ICE_KUNAI_WALL_DAMAGE: 16,
+  ICE_KUNAI_KNOCKBACK: 2.4,
+
+  // E：氷鎖フックショット（最大36m・地形＆敵着弾・敵着弾時は10ダメ＆敵も少し引き寄せ＋SPACE/LMBキャンセル可）
+  ICE_HOOK_COST: 18,
+  ICE_HOOK_COOLDOWN: 6.5,
+  ICE_HOOK_MAX_RANGE: 36.0,
+  ICE_HOOK_LAUNCH_SPEED: 122.0,
+  ICE_HOOK_REEL_SPEED: 36.0,
+  ICE_HOOK_MAX_REEL_TIME: 1.15,
+  ICE_HOOK_STOP_DIST: 2.4,
+  ICE_HOOK_ENEMY_DAMAGE: 10,
+  ICE_HOOK_ENEMY_PULL_SPEED: 10.5,
+
+  // Q：ドロン（3.5秒間姿を消す・攻撃または被弾で即解除・終了後CD 8.0秒）
+  ICE_STEALTH_COST: 18,
+  ICE_STEALTH_DURATION: 3.5,
+  ICE_STEALTH_COOLDOWN: 8.0,
+
+
+  // =========================================================================
+  // 属性6：雷（LIGHTNING）— 前後対称のビリビリ雷槍を投げ・回収・落雷・ガードで操るテクニカル型
+  // =========================================================================
+  // LMB：雷槍投擲＆ブーメラン回収（長押しエイムホバー→離して投擲・敵貫通して壁/床に刺さる）
+  LIGHTNING_SPEAR_COST: 10,
+  LIGHTNING_SPEAR_SPEED: 105.0,
+  LIGHTNING_SPEAR_GRAVITY: 6.2,
+  LIGHTNING_SPEAR_DAMAGE: 26,
+  LIGHTNING_SPEAR_WALL_DAMAGE: 46,
+  LIGHTNING_SPEAR_HIT_RADIUS: 1.05,
+  LIGHTNING_SPEAR_MAX_DIST: 85.0,
+  LIGHTNING_SPEAR_MAX_FLIGHT_TIME: 1.8,
+  LIGHTNING_SPEAR_RECALL_CD: 0.38,       // 投擲後の連打防止回収クールタイム
+  LIGHTNING_SPEAR_CATCH_LOCK: 0.14,      // 回収直後の誤投げ防止ロック窓
+  LIGHTNING_SPEAR_RETURN_SPEED: 92.0,
+  LIGHTNING_SPEAR_RETURN_DAMAGE: 18,     // 帰還ブーメラン時の敵貫通ダメージ
+  LIGHTNING_SPEAR_KNOCKBACK: 6.8,
+
+  // RMB：雷槍ガード（手元に槍がある時のみ・75%カット・ノックバックあり・空中浮遊可・独立ガードゲージ）
+  LIGHTNING_GUARD_DAMAGE_MULT: 0.25,     // 75%カット
+  LIGHTNING_GUARD_MAX_ENERGY: 3.0,       // 最大保持3.0秒
+  LIGHTNING_GUARD_REGEN_DELAY: 0.5,      // 解除後0.5秒遅延で回復開始
+  LIGHTNING_GUARD_REGEN_RATE: 0.75,      // 空から満タンまで4.0秒（3.0 / 4.0 = 0.75/s）
+  LIGHTNING_GUARD_MIN_TO_USE: 0.25,      // 途中回復でも0.25秒分以上あれば即再使用可
+  LIGHTNING_GUARD_BREAK_LOCK: 1.5,       // 完全に0まで使い切った時のみ1.5秒ロック
+
+  // E：雷雲招来・落雷（壁/床に刺さった槍の位置へ高空の雷雲から広範囲落雷・着弾後に新槍が手元へ生成）
+  LIGHTNING_STRIKE_COST: 22,
+  LIGHTNING_STRIKE_COOLDOWN: 7.5,
+  LIGHTNING_STRIKE_DELAY: 0.42,          // 雷雲出現〜先行放電予兆時間
+  LIGHTNING_STRIKE_RADIUS: 5.8,          // 広めの攻撃範囲
+  LIGHTNING_STRIKE_DAMAGE: 28,
+  LIGHTNING_STRIKE_WALL_DAMAGE: 240,     // 建物・柱を豪快に吹き飛ばす高破壊力
+  LIGHTNING_STRIKE_CARVE_RADIUS: 3.6,    // 落雷の大口径穿孔半径
+  LIGHTNING_STRIKE_MAX_BLOCKS: 6,        // 同時爆砕ブロック上限（負荷と破壊感の両立）
+  LIGHTNING_STRIKE_KNOCKBACK: 15.0,
+  LIGHTNING_STRIKE_CLOUD_HEIGHT: 18.0,
+
+  // Q：雷神覚醒（4.0秒間・LMB押しっぱなしで無限連投・着弾即消滅＆E落雷・RMBガード不可）
+  LIGHTNING_BUFF_COST: 20,
+  LIGHTNING_BUFF_DURATION: 6.0,          // Q：帯電装填の保持上限（未発射で自然解除）
+  LIGHTNING_BUFF_COOLDOWN: 9.5,          // 強化槍発射後（または自然解除後）に開始するCT
+  LIGHTNING_SHOCK_RADIUS: 5.0,           // 着弾地点の一周ビリビリ放電エリア半径
+  LIGHTNING_SHOCK_DAMAGE: 5,             // ビリビリ放電ダメージ
+  LIGHTNING_SHOCK_VISUAL_DUR: 0.48,      // 案①：単発放電バースト演出の持続時間
+  LIGHTNING_PARALYZE_DURATION: 3.0,      // 麻痺デバフ持続時間
+  LIGHTNING_PARALYZE_MOVE_MULT: 0.5,     // 麻痺中の移動速度倍率（地上・空中・壁走り）
+  LIGHTNING_PARALYZE_DASH_MULT: 0.6,     // 麻痺中のエアダッシュ飛距離倍率
+  LIGHTNING_BUFF_THROW_INTERVAL: 0.38,
+  LIGHTNING_BUFF_THROW_COST: 10,
+  LIGHTNING_BUFF_SPEAR_DAMAGE: 26,
+  // 新属性：闇（DARK）— 左手ピストル＆右手大鎌の二刀流＋手元追従ブラックホール＋Q深淵覚醒
+  DARK_PISTOL_INTERVAL: 0.18,
+  DARK_PISTOL_COST: 4,
+  DARK_PISTOL_SPEED: 155.0,
+  DARK_PISTOL_RADIUS: 0.45,
+  DARK_PISTOL_DAMAGE: 10,
+  DARK_PISTOL_WALL_DAMAGE: 4,
+  DARK_PISTOL_KNOCKBACK: 1.8,
+  DARK_PISTOL_MAG_SIZE: 9,
+  DARK_PISTOL_RELOAD_TIME: 1.25,
+
+  DARK_SCYTHE_CHARGE_TIME: 0.72,
+  DARK_SCYTHE_MIN_CHARGE: 0.22,
+  DARK_SCYTHE_COST: 16,
+  DARK_SCYTHE_COOLDOWN: 0.95,
+  DARK_SCYTHE_REACH: 6.8,
+  DARK_SCYTHE_AWAKENED_REACH_BONUS: 1.8,
+  DARK_SCYTHE_CONE_COS: 0.22,
+  DARK_SCYTHE_MIN_DAMAGE: 16,
+  DARK_SCYTHE_MAX_DAMAGE: 28,
+  DARK_SCYTHE_AWAKENED_MAX_DAMAGE: 36,
+  DARK_SCYTHE_WALL_DAMAGE: 78,
+  DARK_SCYTHE_KNOCKBACK: 11.5,
+
+  DARK_COMBO_INTERVAL: 0.30,
+  DARK_COMBO_END_CD: 0.48,
+  DARK_COMBO_COST: 6,
+  DARK_COMBO_REACH: 6.6,
+  DARK_COMBO_CONE_COS: 0.24,
+  DARK_COMBO_DAMAGE_1: 18,
+  DARK_COMBO_DAMAGE_2: 19,
+  DARK_COMBO_DAMAGE_3: 26,
+  DARK_COMBO_WALL_DAMAGE: 56,
+  DARK_COMBO_WINDOW: 0.98,
+  DARK_COMBO_LUNGE_SPEED: 16.0,
+  DARK_COMBO_LUNGE_MAX_ADD: 10.5,
+
+  DARK_BLACKHOLE_COST: 20,
+  DARK_BLACKHOLE_COOLDOWN: 16.0,
+  DARK_BLACKHOLE_DURATION: 1.90,
+  DARK_BLACKHOLE_RANGE: 22.0,
+  DARK_BLACKHOLE_STOP_DIST: 3.4,
+  DARK_BLACKHOLE_PULL_ACCEL: 78.0,
+  DARK_BLACKHOLE_MAX_PULL_SPEED: 22.0,
+
+  DARK_BUFF_COST: 24,
+  DARK_BUFF_DURATION: 4.0,
+  DARK_BUFF_COOLDOWN: 12.5,
+  DARK_BUFF_ACTIVATION_HP_COST: 6,     // Q発動時のHP消費
+  DARK_BUFF_MIN_HP_TO_ACTIVATE: 8,     // HP7以下ではQ発動不可（最低HP8必要）
+  DARK_COMBO_HP_COST: 3,               // Q覚醒中LMB三連撃1振りごとのHP消費
+  DARK_SCYTHE_AWAKENED_HP_COST: 5,     // Q覚醒中RMBチャージ鎌斬り1振りごとのHP消費
+  // 新属性：炎（FIRE）— 高火力＆重量級の炎キック・爆炎突撃蹴り・紅蓮彗星飛行・焔跳びバックステップ
+  FIRE_KICK_INTERVAL_1: 0.48,        // 1段目（右下→左上斜め蹴り上げ）後の次段入力可能間隔
+  FIRE_KICK_END_CD: 0.85,            // 2段目（足裏押し出し＋強ノックバック）後の重め硬直（通常コンボループ不可）
+  FIRE_KICK_COMBO_WINDOW: 1.15,      // 1段目→2段目の受付窓
+  FIRE_KICK_COST: 9,
+  FIRE_KICK_REACH: 5.8,              // 蹴りの炎衝撃弧リーチ
+  FIRE_KICK_CONE_COS: 0.34,
+  FIRE_KICK_DAMAGE_1: 22,            // 遅いが超高火力
+  FIRE_KICK_DAMAGE_2: 26,
+  FIRE_KICK_KNOCKBACK_1: 6.5,        // 1段目：軽い打ち上げ
+  FIRE_KICK_KNOCKBACK_2: 19.5,       // 2段目：強烈な突き放しノックバック
+  FIRE_KICK_WALL_DAMAGE: 68,
+  FIRE_KICK_AIR_FLOAT_TIME: 0.34,    // キック中の空中浮遊時間
+  FIRE_KICK_AIR_FLOAT_MAX: 2,        // 1滞空につき最大2回まで浮遊
+  FIRE_KICK_RECOVERY_1: 0.20,        // 1段目後の重量キャラ踏ん張り硬直
+  FIRE_KICK_RECOVERY_2: 0.44,        // 2段目フィニッシュ後の重い後隙
+
+  FIRE_RUSH_CHARGE_TIME: 0.85,       // RMB爆炎突撃蹴りチャージ時間（LMB2段目短縮なし・標準チャージ）
+  FIRE_RUSH_MIN_CHARGE: 0.25,
+  FIRE_RUSH_COST: 22,
+  FIRE_RUSH_COOLDOWN: 3.8,
+  FIRE_RUSH_SPEED: 48.0,
+  FIRE_RUSH_GRAVITY: 32.0,           // 放物線落下による重力ドロップ（雑な水平当てを抑制）
+  FIRE_RUSH_GROUND_LIFT: 3.2,        // 地上発進時の即着地を防ぐ軽い初速リフト
+  FIRE_RUSH_MIN_DIST: 12.0,
+  FIRE_RUSH_MAX_DIST: 22.0,
+  FIRE_RUSH_MIN_DAMAGE: 22,
+  FIRE_RUSH_MAX_DAMAGE: 38,
+  FIRE_RUSH_BUFF_MIN_DAMAGE: 26,     // Q「焔跳び」直後の強化RMB火力（約+15%・1発消費）
+  FIRE_RUSH_BUFF_MAX_DAMAGE: 44,
+  FIRE_RUSH_KNOCKBACK_MIN: 16.0,
+  FIRE_RUSH_KNOCKBACK_MAX: 25.0,
+  FIRE_RUSH_WALL_DAMAGE: 185,
+  FIRE_RUSH_ENDLAG_HIT: 0.26,        // 敵命中時の後隙
+  FIRE_RUSH_ENDLAG_MISS: 0.52,       // 空振り・壁／床激突時の重い後隙
+
+  FIRE_FLIGHT_COST: 28,              // E：紅蓮彗星飛行（両腕後ろ流し高速飛行）
+  FIRE_FLIGHT_COOLDOWN: 13.0,        // 長めクールタイム
+  FIRE_FLIGHT_DURATION: 2.60,
+  FIRE_FLIGHT_SPEED: 44.0,           // 高速自動前進
+  FIRE_FLIGHT_TURN_RATE: 2.55,       // 重い旋回慣性（制御が難しいジェット機感）
+  FIRE_FLIGHT_DAMAGE: 48,            // 直撃時の特大火力
+  FIRE_FLIGHT_SELF_DAMAGE: 18,       // 直撃時の自傷ダメージ（最低HP 1 で踏みとどまる）
+  FIRE_FLIGHT_KNOCKBACK: 26.0,
+  FIRE_FLIGHT_WALL_DAMAGE: 260,      // 破壊可能オブジェクトは止まらず貫通爆砕！
+
+  FIRE_BACKSTEP_COST: 14,            // Q：焔跳び（上方向メインのハイジャンプ・バックステップ）
+  FIRE_BACKSTEP_COOLDOWN: 4.5,       // 提案B：機動力＋火力バフ強化に合わせたバランスCT
+  FIRE_BACKSTEP_BACK_SPEED: 6.8,     // 後退は控えめ（水平移動 約6〜7m）
+  FIRE_BACKSTEP_UP_SPEED: 26.5,      // 到達高度 約12.5m（上方向メインの超高跳躍）
+  FIRE_BACKSTEP_DURATION: 0.48,
+  FIRE_BACKSTEP_BUFF_DURATION: 2.5,  // Q発動後2.5秒間、次のRMB突撃蹴り1発を白熱強化
+
+
+
+  // 破壊可能地形・穿孔破壊＆孤立剛体崩落
+  DESTRUCTIBLE_HP: 100,
+  FLOOR_SURFACE_HP: 65,
+  COLLAPSE_CRUSH_DAMAGE: 18,
+  COLLAPSE_CRUSH_KNOCKBACK: 11.0,
+  // 天窓の蒼晶洞：破壊可能鍾乳石＆天井岩盤（軽め耐久・直撃30ダメの落石兵器）
+  CAVERN_STALACTITE_HP: 30,
+  CAVERN_CEILING_HP: 42,
+  CAVERN_DROP_DAMAGE: 30,
+  FALLING_COLUMN_HP: 80,
+  WALL_CHUNK_HP: 50,
+
+  // 爆裂属性（BLAST）：範囲爆発・自爆推進（自爆は最低HP 1 で耐える）・Qアルティメット（CT60s／開始時最大・溜め4.0s）
+  BLAST_BOMB_COST: 13,
+  BLAST_BOMB_COOLDOWN: 0.95,
+  BLAST_BOMB_SPEED: 46.0,
+  BLAST_BOMB_GRAVITY: 14.0,
+  BLAST_BOMB_FUSE: 0.65,
+  BLAST_BOMB_RADIUS: 5.2,
+  BLAST_BOMB_DAMAGE: 22,
+  BLAST_BOMB_SELF_DAMAGE: 12,
+  BLAST_BOMB_WALL_DAMAGE: 112,
+  BLAST_BOMB_CARVE_RADIUS: 2.55,
+  BLAST_BOMB_KNOCKBACK: 17.5,
+  BLAST_BOMB_ROCKET_KNOCKBACK: 22.0,
+
+  BLAST_ACCEL_COST: 20,
+  BLAST_ACCEL_COOLDOWN: 5.0,
+  BLAST_ACCEL_INIT_SPEED: 1.5,
+  BLAST_ACCEL_IGNITE_DELAY: 0.35,
+  BLAST_ACCEL_MAX_SPEED: 92.0,
+  BLAST_ACCEL_ACCEL: 115.0,
+  BLAST_ACCEL_MAX_LIFE: 2.30,
+  BLAST_ACCEL_RADIUS: 3.2,
+  BLAST_ACCEL_DAMAGE: 34,
+  BLAST_ACCEL_SELF_DAMAGE: 16,
+  BLAST_ACCEL_WALL_DAMAGE: 95,
+  BLAST_ACCEL_CARVE_RADIUS: 2.15,
+  BLAST_ACCEL_KNOCKBACK: 18.5,
+
+  BLAST_SCATTER_COST: 26,
+  BLAST_SCATTER_COOLDOWN: 9.0,
+  BLAST_SCATTER_COUNT: 5,
+  BLAST_SCATTER_SPREAD_YAW: 0.34,
+  BLAST_SCATTER_SPEED: 28.0,
+  BLAST_SCATTER_GRAVITY: 24.0,
+  BLAST_SCATTER_FUSE: 0.55,
+  BLAST_SCATTER_RADIUS: 4.6,
+  BLAST_SCATTER_DAMAGE: 14,
+  BLAST_SCATTER_SELF_DAMAGE: 8,
+  BLAST_SCATTER_WALL_DAMAGE: 96,
+  BLAST_SCATTER_CARVE_RADIUS: 2.25,
+  BLAST_SCATTER_KNOCKBACK: 14.5,
+  BLAST_SCATTER_ROCKET_KNOCKBACK: 17.5,
+
+  BLAST_ULT_COST: 0,
+  BLAST_ULT_COOLDOWN: 60.0,
+  BLAST_ULT_CHARGE_TIME: 4.0,
+  BLAST_ULT_RADIUS: 44.0,
+  BLAST_ULT_DAMAGE_CENTER: 90,
+  BLAST_ULT_DAMAGE_EDGE: 50,
+  BLAST_ULT_DAMAGE_REDUCE_MULT: 0.25,
+  BLAST_ULT_RAZING_RADIUS: 44.0,
+  BLAST_ULT_WALL_DAMAGE: 999,
+  BLAST_ULT_KNOCKBACK: 34.0,
+
+  // 野獣属性（BEAST）：鳥召喚・大蛇ムチ・双狼/巨熊召喚・Q巨大ゴリラ「ビーストモード」（開始時CT60s）
+  BEAST_BIRD_COST: 7,
+  BEAST_BIRD_INTERVAL: 0.36,
+  BEAST_BIRD_SPEED: 34.0,
+  BEAST_BIRD_TURN_RATE: 2.35,        // 控えめな追尾旋回（中距離牽制向け）
+  BEAST_BIRD_HIT_RADIUS: 1.18,       // 当たり判定大きめ
+  BEAST_BIRD_DAMAGE: 11,
+  BEAST_BIRD_WALL_DAMAGE: 26,
+  BEAST_BIRD_KNOCKBACK: 4.8,
+  BEAST_BIRD_MAX_LIFE: 3.0,
+
+  BEAST_SNAKE_COST: 18,
+  BEAST_SNAKE_COOLDOWN: 4.5,
+  BEAST_SNAKE_DURATION: 0.78,        // 振りが長く当てるのが難しい代わりに高リターン（振り中LMB不可）
+  BEAST_SNAKE_REACH: 11.5,
+  BEAST_SNAKE_HIT_RADIUS: 1.35,      // 先端の噛みつき判定はやや太め
+  BEAST_SNAKE_DAMAGE: 22,            // 即時ダメージ
+  BEAST_SNAKE_WALL_DAMAGE: 62,
+  BEAST_SNAKE_KNOCKBACK: 9.5,
+  BEAST_VENOM_TICK_DAMAGE: 2,        // 猛毒スリップ：2ダメ×5回＝10ダメ（HP1残存・非致死）
+  BEAST_VENOM_TICK_COUNT: 5,
+  BEAST_VENOM_TICK_INTERVAL: 0.65,
+
+  BEAST_SUMMON_HOLD_TIME: 0.75,      // E長押ししきい値（0.75秒以上で巨熊、未満で双狼）
+  BEAST_WOLF_COST: 22,
+  BEAST_WOLF_COOLDOWN: 11.0,
+  BEAST_WOLF_COUNT: 2,
+  BEAST_WOLF_HP: 36,
+  BEAST_WOLF_SPEED: 14.5,
+  BEAST_WOLF_DAMAGE: 8,
+  BEAST_WOLF_ATTACK_CD: 1.05,
+  BEAST_WOLF_DURATION: 10.0,
+
+  BEAST_BEAR_COST: 32,
+  BEAST_BEAR_COOLDOWN: 18.0,
+  BEAST_BEAR_HP: 95,
+  BEAST_BEAR_SPEED: 8.6,
+  BEAST_BEAR_DAMAGE: 20,
+  BEAST_BEAR_ATTACK_CD: 1.55,
+  BEAST_BEAR_DURATION: 12.0,
+
+  BEAST_ULT_COST: 0,
+  BEAST_ULT_COOLDOWN: 60.0,          // 試合開始時最大（60秒）
+  BEAST_ULT_DURATION: 12.0,          // ビーストモード持続12秒
+  BEAST_ULT_DRUM_DURATION: 0.45,     // 提案A：変身直後のドラミング咆哮＆周囲ノックバック
+  BEAST_ULT_PASSIVE_DMG_MULT: 0.80,  // 変身中の常時20%ダメージ軽減
+  BEAST_ULT_GUARD_DMG_MULT: 0.10,    // ビーストRMB右手ガード：前方90%カット（浮遊なし）
+  BEAST_ULT_EYE_OFFSET: 3.85,        // 超巨大ゴリラ（全高約4.4m）の圧巻の巨人視点
+  BEAST_ULT_HITBOX_BONUS: 1.05,      // 敵の攻撃が当たりやすい超巨体被弾補正
+  BEAST_ULT_PUNCH_INTERVAL: 0.56,    // 横160°ワイド薙ぎ払い（重みと連打抑制の両立）
+  BEAST_ULT_PUNCH_REACH: 6.6,
+  BEAST_ULT_PUNCH_ARC_COS: 0.1736,   // cos(80°) → 前方約160°の超ワイド水平扇状判定
+  BEAST_ULT_PUNCH_DAMAGE: 26,
+  BEAST_ULT_PUNCH_WALL_DAMAGE: 115,
+  BEAST_ULT_PUNCH_KNOCKBACK: 17.5,
+  BEAST_ULT_LEAP_COOLDOWN: 3.8,      // ビーストE：主移動＆回避兼用の大跳躍衝撃波
+  BEAST_ULT_LEAP_SPEED: 30.0,
+  BEAST_ULT_LEAP_UP: 16.5,
+  BEAST_ULT_LEAP_RADIUS: 7.8,
+  BEAST_ULT_LEAP_DAMAGE: 24,
+  BEAST_ULT_LEAP_WALL_DAMAGE: 180,
+  BEAST_ULT_LEAP_KNOCKBACK: 18.5,
+};
