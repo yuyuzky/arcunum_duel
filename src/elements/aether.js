@@ -1,0 +1,52 @@
+import { CONFIG } from '../config.js';
+
+export const AETHER_ELEMENT = {
+  id: 'aether',
+  name: '蒼穹（AETHER）',
+  shortName: '蒼穹',
+  badge: 'AETHER',
+  description: '78m/s高速炎弾・140m/s飛翔穿孔レーザー・5連追尾魔法刃・360度防御障壁の標準魔導属性。',
+  skills: {
+    primary: {
+      key: 'LMB',
+      name: '魔力連射',
+      description: '78m/s の高速魔導炎弾を連射し、壁や柱を局所的に削りながら牽制する。',
+      speed: CONFIG.BOLT_SPEED,
+      damage: CONFIG.BOLT_DAMAGE,
+      wallDamage: CONFIG.BOLT_WALL_DAMAGE,
+      cost: CONFIG.BOLT_COST,
+      interval: CONFIG.BOLT_INTERVAL,
+    },
+    heavy: {
+      key: 'RMB',
+      name: '貫通砲',
+      description: '滞空詠唱から 140m/s で飛翔する極太レーザーを放ち、当たった部分だけを丸く穿孔する。',
+      speed: CONFIG.BEAM_SPEED,
+      minDamage: CONFIG.BEAM_MIN_DAMAGE,
+      maxDamage: CONFIG.BEAM_MAX_DAMAGE,
+      wallDamage: CONFIG.BEAM_WALL_DAMAGE,
+      cost: CONFIG.BEAM_COST,
+      cooldown: CONFIG.BEAM_COOLDOWN,
+      chargeTime: CONFIG.BEAM_CHARGE_TIME,
+    },
+    special: {
+      key: 'E',
+      name: '追尾弾幕',
+      description: '敵を自動追尾する5連ホーミング魔法刃を展開する（CD 9秒）。',
+      count: CONFIG.HOMING_COUNT,
+      speed: CONFIG.HOMING_SPEED,
+      damage: CONFIG.HOMING_DAMAGE,
+      wallDamage: CONFIG.HOMING_WALL_DAMAGE,
+      cost: CONFIG.HOMING_COST,
+      cooldown: CONFIG.HOMING_COOLDOWN,
+    },
+    defense: {
+      key: 'Q',
+      name: '防御障壁',
+      description: '1回押しで0.75秒展開しダメージを75%軽減する純粋防御バリア（攻撃で強制解除・終了後7秒CD）。',
+      holdMax: CONFIG.BARRIER_HOLD_MAX,
+      cooldown: CONFIG.BARRIER_COOLDOWN,
+      damageMult: CONFIG.BARRIER_GUARD_DAMAGE_MULT,
+    },
+  },
+};
